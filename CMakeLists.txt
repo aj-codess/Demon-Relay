@@ -17,7 +17,10 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 project(demon_relay VERSION 1.0)
 
 set(SOURCES
+
     main.cpp
+
+    src/utility/src/env.cpp
 )
 
 add_executable(main ${SOURCES})
