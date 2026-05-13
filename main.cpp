@@ -2,6 +2,8 @@
 #include <string>
 #include <io_context.h>
 #include <env.h>
+#include <global.h>
+#include <low_network.h>
 
 using namespace std;
 
@@ -16,7 +18,7 @@ int main(){
         io_context.stop();
     });
 
-    cout<<"Hello my world is Fucked up"<<"\n";
+    domain_dtl connection_obj = {Env::get("RELAY_DOMAIN"),Env::get("RELAY_PORT","8080")};
 
     io_context.run();
 

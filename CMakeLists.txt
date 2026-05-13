@@ -27,6 +27,7 @@ add_executable(main ${SOURCES})
 
 target_include_directories(main PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/utility/include)
 target_include_directories(main PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/core/include)
+target_include_directories(main PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/dcl/include)
 
 set(ENV "./../.env")
 
