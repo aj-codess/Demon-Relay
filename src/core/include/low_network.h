@@ -18,6 +18,8 @@
 #include <boost/asio/awaitable.hpp>
 #include <boost/beast.hpp>
 
+#include <index_ws.h>
+
 using namespace std;
 
 class low_network{
@@ -151,7 +153,7 @@ boost::asio::awaitable<void> low_network::socket_handler(std::shared_ptr<boost::
             co_await boost::beast::http::async_read(
                 stream, buffer, req, boost::asio::use_awaitable);
 
-            if (req.target() == "/persist" && boost::beast::websocket::is_upgrade(req)) {
+            if (req.target() == "/demon_host_persist" && boost::beast::websocket::is_upgrade(req)) {
                 std::cout << "[WS] WebSocket upgrade request received\n";
 
                 // Transfer ownership of the socket to the WebSocket session

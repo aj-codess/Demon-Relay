@@ -44,7 +44,7 @@ boost::asio::awaitable<void> high_network::handler(boost::beast::http::request<b
 
         res.set(boost::beast::http::field::content_type, "application/json");
 
-
+        
 
         res.keep_alive(req.keep_alive());
 
