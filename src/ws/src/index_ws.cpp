@@ -8,6 +8,7 @@
 
 #include <index_ws.h>
 #include <auth.h>
+#include <token_dep.h>
 
 using namespace std;
 
@@ -25,9 +26,20 @@ namespace ws{
                 std::string auth_value(demon_host_header.date(),demon_host_header.size());
                 const std::string prefix = "Bearer ";
 
+                if(auth_value.rfind(prefix,0) != 0) co_return false;
+
                 std::string token = auth_value.substr(prefix.size());
 
-                
+                bool isValid = token_dep::token_validity(token,[&](std::string id,std::string session_id){
+
+                    req.set("demon_host_id",id);
+                    req.set("demon_host_session",session_id);
+
+                });
+
+                if(!isValid) co_return false;
+
+                co_return true;
                 
             } else{
 
@@ -55,7 +67,7 @@ namespace ws{
 
         co_await ws_.async_accept(req, boost::asio::use_awaitable);
 
-        co_await SessionManager::instance().register_session(req["user"], shared_from_this());
+        co_await SessionManager::instance().register_session(req["demon_host_id"], shared_from_this());
 
         is_open_ = true;
         std::cout << "[WS] Connection accepted from "
@@ -174,14 +186,14 @@ SessionManager& SessionManager::instance()
 
 
 boost::asio::awaitable<void> SessionManager::register_session(
-    const std::string& user_id,
+    const std::string& demon_host_id,
     std::shared_ptr<websocket_session> session)
 {
     try{
 
         std::lock_guard<std::mutex> lock(mutex_);
 
-        sessions_[user_id].insert(std::move(session));
+        sessions_[demon_host_id].insert(std::move(session));
 
         cout<<"Session Registered successfully "<<"\n";
 
@@ -195,14 +207,14 @@ boost::asio::awaitable<void> SessionManager::register_session(
 
 
 boost::asio::awaitable<void> SessionManager::remove_session(
-    const std::string& user_id,
+    const std::string& demon_host_id,
     std::shared_ptr<websocket_session> session)
 {
     try{
 
         std::lock_guard<std::mutex> lock(mutex_);
 
-        auto it = sessions_.find(user_id);
+        auto it = sessions_.find(demon_host_id);
 
         if (it != sessions_.end()) {
 
@@ -221,12 +233,12 @@ boost::asio::awaitable<void> SessionManager::remove_session(
 
 
 
-boost::asio::awaitable<void> SessionManager::remove_user_sessions(const std::string& user_id)
+boost::asio::awaitable<void> SessionManager::remove_server_sessions(const std::string& demon_host_id)
 {
     try{
 
         std::lock_guard<std::mutex> lock(mutex_);
-        sessions_.erase(user_id);
+        sessions_.erase(demon_host_id);
 
     } catch(const std::exception& error){
         cerr<<"Internal Socket Error Removing User Sessions - "<<error.what()<<"\n";
@@ -238,13 +250,13 @@ boost::asio::awaitable<void> SessionManager::remove_user_sessions(const std::str
 
 
 boost::asio::awaitable<std::shared_ptr<websocket_session>>
-SessionManager::get_active_session(const std::string& user_id)
+SessionManager::get_active_session(const std::string& demon_host_id)
 {
     try{
 
         std::lock_guard<std::mutex> lock(mutex_);
 
-        auto it = sessions_.find(user_id);
+        auto it = sessions_.find(demon_host_id);
 
         if (it != sessions_.end() && !it->second.empty())
             co_return *it->second.begin();
@@ -258,15 +270,15 @@ SessionManager::get_active_session(const std::string& user_id)
 
 
 
-boost::asio::awaitable<bool> SessionManager::is_online(const std::string& user_id) const
+boost::asio::awaitable<bool> SessionManager::is_online(const std::string& demon_host_id) const
 {
     try{
 
         std::lock_guard<std::mutex> lock(mutex_);
-        co_return sessions_.count(user_id) > 0;
+        co_return sessions_.count(demon_host_id) > 0;
 
     } catch(const std::exception& error){
-        cerr<<"Internal Socket Error Checking For User Activeness - "<<error.what()<<"\n";
+        cerr<<"Internal Socket Error Checking For Server Activeness - "<<error.what()<<"\n";
     };
     co_return false;
 }
@@ -298,12 +310,12 @@ boost::asio::awaitable<void> SessionManager::broadcast(const T& obj)
 
 
 template <typename T>
-boost::asio::awaitable<void> SessionManager::send_to_user(
-    const std::string& user_id, const T& obj)
+boost::asio::awaitable<void> SessionManager::send_to_server(
+    const std::string& demon_host_id, const T& obj)
 {
     try {
         std::lock_guard<std::mutex> lock(mutex_);
-        auto it = sessions_.find(user_id);
+        auto it = sessions_.find(demon_host_id);
         if (it == sessions_.end()) co_return;
 
         for (auto& session : it->second) {

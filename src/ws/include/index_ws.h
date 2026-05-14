@@ -23,25 +23,25 @@ namespace ws {
         static SessionManager& instance();
 
         boost::asio::awaitable<void> register_session(
-            const std::string& user_id,
+            const std::string& demon_host_id,
             std::shared_ptr<websocket_session> session);
 
         boost::asio::awaitable<void> remove_session(
-            const std::string& user_id,
+            const std::string& demon_host_id,
             std::shared_ptr<websocket_session> session);
 
-        boost::asio::awaitable<void> remove_user_sessions(const std::string& user_id);
+        boost::asio::awaitable<void> remove_server_sessions(const std::string& demon_host_id);
 
         boost::asio::awaitable<std::shared_ptr<websocket_session>> get_active_session(
-            const std::string& user_id);
+            const std::string& demon_host_id);
 
-        boost::asio::awaitable<bool> is_online(const std::string& user_id) const;
+        boost::asio::awaitable<bool> is_online(const std::string& demon_host_id) const;
 
         template <typename T>
         boost::asio::awaitable<void> broadcast(const T& obj);
 
         template <typename T>
-        boost::asio::awaitable<void> send_to_user(const std::string& user_id, const T& obj);
+        boost::asio::awaitable<void> send_to_server(const std::string& demon_host_id, const T& obj);
 
     private:
         SessionManager() = default;
@@ -49,6 +49,7 @@ namespace ws {
 
         mutable std::mutex mutex_;
         std::unordered_map<std::string, std::unordered_set<std::shared_ptr<websocket_session>>> sessions_;
+        std::unordered_map<std::string, std::string> activated_demon_host;
     };
 
 

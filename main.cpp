@@ -3,6 +3,7 @@
 #include <io_context.h>
 #include <env.h>
 #include <global.h>
+#include <utility_module.h>
 #include <low_network.h>
 
 
@@ -11,6 +12,9 @@ using namespace std;
 int main(){
 
     Env::loadEnvFile(ENV_PATH);
+
+    bool isLoaded = utility::config::generate_rsa_keypair(Env::get("PRIVATE_PEM"),Env::get("PUBLIC_PEM"));
+    if(!isLoaded) std::exit();
 
     auto& io_context = core::IoContext::main();
 
