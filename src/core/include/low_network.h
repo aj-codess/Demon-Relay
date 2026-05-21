@@ -28,14 +28,14 @@ class low_network{
     boost::asio::ip::tcp::endpoint relay_endpoint;
     boost::asio::ip::tcp::acceptor l_acceptor;
     boost::asio::ip::tcp::resolver resolver;
-    http_routeHandler http_route;
+    high_network http_route;
     bool isOpen;
     void open_acceptor();
     boost::asio::awaitable<void> accept_loop();
     boost::asio::awaitable<void> socket_handler(std::shared_ptr<boost::asio::ip::tcp::socket> socket);
 
     public:
-    server_operands(boost::asio::io_context& context)
+    low_network(boost::asio::io_context& context)
         : ioc(context), l_acceptor(context), resolver(context), isOpen(false) {
 
             cout<<"server Loaded "<<"\n";
@@ -44,7 +44,7 @@ class low_network{
 
     void open_lis_con(const domain_dtl& domain_obj);
     bool get_status() const { return isOpen; };
-}
+};
 
 
 

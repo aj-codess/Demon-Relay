@@ -14,7 +14,7 @@ int main(){
     Env::loadEnvFile(ENV_PATH);
 
     bool isLoaded = utility::config::generate_rsa_keypair(Env::get("PRIVATE_PEM"),Env::get("PUBLIC_PEM"));
-    if(!isLoaded) std::exit();
+    if(!isLoaded) std::exit(1);
 
     auto& io_context = core::IoContext::main();
 

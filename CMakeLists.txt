@@ -22,9 +22,9 @@ set(SOURCES
 
     src/utility/src/env.cpp
     src/ws/src/index_ws.cpp
-    src/service/token_dep.cpp
-    src/utility/utility_module.cpp
-    src/utility/demon_dns.cpp
+    src/utility/src/utility_module.cpp
+    src/service/src/demon_dns.cpp
+    src/service/src/token_dep.cpp
 )
 
 add_executable(main ${SOURCES})
@@ -34,6 +34,7 @@ target_include_directories(main PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/core/incl
 target_include_directories(main PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/dcl/include)
 target_include_directories(main PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/ws/include)
 target_include_directories(main PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/service/include)
+target_include_directories(main PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/security/include)
 
 set(ENV "./../.env")
 

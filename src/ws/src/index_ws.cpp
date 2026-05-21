@@ -7,7 +7,6 @@
 #include <boost/asio/awaitable.hpp>
 
 #include <index_ws.h>
-#include <auth.h>
 #include <token_dep.h>
 
 using namespace std;
@@ -23,7 +22,7 @@ namespace ws{
 
             if(!demon_host_header.empty()){
 
-                std::string auth_value(demon_host_header.date(),demon_host_header.size());
+                std::string auth_value(demon_host_header.data(),demon_host_header.size());
                 const std::string prefix = "Bearer ";
 
                 if(auth_value.rfind(prefix,0) != 0) co_return false;
